@@ -17,8 +17,8 @@
 // ===================== 1. Settings you will change =====================
 const bool  DRY_RUN     = true;   // true = Step 3 (print only), false = Step 4 (real mouse)
 const bool  SHOW_PLOT   = false;  // true = numbers for Serial Plotter, false = text messages
-const float ON_PERCENT  = 0.30;   // above rest + 30% of range -> "contracting"  用力
-const float OFF_PERCENT = 0.15;   // below rest + 15% of range -> "relaxed"      放松
+const float ON_PERCENT  = 0.30;   // above rest + 30% of range -> "contracting"  
+const float OFF_PERCENT = 0.15;   // below rest + 15% of range -> "relaxed"    
 
 // ===================== 2. Pins and timing =====================
 const int EMG_PIN    = A0;            // envelope from stage 5
