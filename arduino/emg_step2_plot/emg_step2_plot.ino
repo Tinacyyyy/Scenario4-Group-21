@@ -1,13 +1,13 @@
 /*
   Step 2 - Look at the EMG envelope on A0 (Serial Plotter)
-  Step 2：只看 A0 的数字，不点击、不动鼠标，完全安全
+  Step 2：only importing the values from A0 towards the Ardurino
 
   How to use:
   1. Upload this sketch to the Leonardo.
   2. Tools -> Serial Plotter, set baud rate to 115200.
   3. Relax for a few seconds, then squeeze. Write down:
-       rest value  (放松时大概多少)
-       squeeze value (用力时大概多少)
+       rest value
+       squeeze value 
 */
 
 const int EMG_PIN = A0;          // envelope from stage 5 goes here
