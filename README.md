@@ -45,4 +45,6 @@ Results can be copied as CSV and saved in `data/`.
 ## Team
 
 Group 21 – add your name here:
-- Tinacy (@Tinacyyyy)
+- Tinacy Xiong (@Tinacyyyy)
+- Angela Zhang (@zhuayu714-glitch)
+- Suhan Qian (@woooo77)
