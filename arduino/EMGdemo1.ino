@@ -12,7 +12,7 @@ const float OFF_N = 0.15;            // relax if not reach
 const unsigned long HOLD_MS = 300;   // maintain relax time
 const unsigned long MIN_GAP = 250;   // shortest time between clicking
 const float MIN_RANGE = 0.06;        // mvc-base 
-at least=float e = 0, base = 0, mvc = 1;
+float e = 0, base = 0, mvc = 1;
 bool calibrated = false, streaming = true;
 bool active = false; unsigned long offAt = 0, lastClick = 0;
 
