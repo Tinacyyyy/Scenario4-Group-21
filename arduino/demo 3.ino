@@ -1,36 +1,36 @@
-// ===== v42（基于 v40，只改换方向）：耸肩一下 = 顺着转一格 上 -> 右 -> 下 -> 左 -> 上 ...
-//   去掉“手背 + 耸肩”组合，其他（点击、移动、各种暂停、时间参数）和 v40 完全一样。
-// ===== v40（基于 v39，只调快换方向）=====
-//   v39 要等肩膀信号掉到很低（0.08）并持续 0.25 秒才认“松开”，所以每次换方向都要等很久。
-//   v40：松开门槛 0.08 -> 0.15，持续 0.25 -> 0.12 秒；两次换方向间隔 0.6 -> 0.35 秒；耸肩后停移动 0.6 -> 0.35 秒。
-//   如果又出现“耸一下被认成两下”，把 REL_MS 调回 200。
-// ===== v39（基于 v38/v33）=====
-//   耸肩单独一下 = 反向；【手背用着力的同时耸肩】= 换维度（不再靠“耸住多久”）
-//   手心一开始用力（点击还没触发前）就暂停移动，点击后再停 0.4 秒，点的时候鼠标不会跑
-//   耸肩后只停 0.6 秒移动（原来 1.2 秒）。换方向不再推鼠标。
-//   用法：要换维度时，手背稍微用力（鼠标会动一点也没关系），保持住，同时耸一下肩，再一起放松。
-// ===== v38（基于 v33）：耸住换维度更容易认出来 =====
-//   耸住时信号会往下掉，以前掉到 SW_OFF 以下 0.15 秒就被当成“松开”，结果总是“反向”。
-//   现在：SW_OFF 0.18 -> 0.08，松开要持续 0.25 秒，换维度只需耸住 0.45 秒。
-// ===== v33：三块板（不用第四块，背部和耸肩分不开）=====
-//   A0（CLICK_PIN）= 点击：手心用力并【保持约 0.1 秒】才算，抖一下不算；点完会被“用掉”，必须放松才能点下一次
-//   A1 = 耸肩：短促一下 = 反向（上<->下 / 左<->右）；耸住 0.6 秒 = 换维度
-//   A2 = 手背持续用力 = 移动
-//   灯：L 灯亮 = 左右维度；RX 灯亮 = 往 下/右
-//   想测是不是 A0 口坏了：把点击那根线插到 A5，再把下面 CLICK_PIN 改成 A5 上传
-// v28：① 点击不再要求“最近 0.4 秒没移动”（手心用力会带起手背让鼠标动一下，以前就把点击挡掉了）；
-//        被挡住的那一下也不再“吃掉”，挡住解除后还能点；点击时同时暂停移动 0.3 秒。
-//      ② 点击门槛 CLICK_JUMP 0.45 -> 0.35，耸肩门槛 SW_ON 0.35 -> 0.28，换轴按住 0.8 -> 0.7 秒，移动时也能耸肩。
-// ===== Demo 3（v27）：三块板做五个控制 —— 耸肩短/长区分“反向”和“换轴”，最多两下到任何方向 =====
-// v27：耸肩【短促一下】= 反方向（上<->下 或 左<->右）；耸肩【按住约 0.8 秒】= 换轴（上下 <-> 左右）
-//      两种动作都会把鼠标往新方向轻推一下作提示。移动最高速度调快（MAX_STEP 10）。
-// 二头肌信号太弱、还总被手背盖过，所以这一版不用二头肌（A4 不用接）。
-//   A0 = 点击 —— 手心屈肌，短促用力一下（v25 的“相对跳变”点击）
-//   A1 = 换方向 —— 耸肩短促一下 = 反向；耸住约 0.8 秒 = 换轴（换完鼠标会往新方向轻推一下）
-//   A2 = 移动 —— 手背伸肌持续用力：往当前方向走，越用力越快
-// LED：亮 = 现在是左/右，灭 = 现在是上/下。串口会打印 "# dir = UP/RIGHT/DOWN/LEFT"。
-// D2 接 GND = 允许控制鼠标；'c' = 校准；'p' = 开/关打印；'r' = 放松 2 秒重新归零
-// 校准：LED 闪 3 下 -> 放松 3 秒 -> 通道 1（点击）快速用力 3 下 -> 通道 2（耸肩）快速 3 下 -> 通道 3（手背）稳住 5 秒
+// ===== v42 (based on v40, only direction switching changed): one shrug = rotate one step clockwise UP -> RIGHT -> DOWN -> LEFT -> UP ...
+//   Removed the "extensor + shrug" combo; everything else (click, move, all pauses, timing parameters) is identical to v40.
+// ===== v40 (based on v39, only made direction switching faster) =====
+//   v39 waited for the shoulder signal to drop very low (0.08) and stay there 0.25 s before counting it as "released", so every direction switch took a long time.
+//   v40: release threshold 0.08 -> 0.15, release hold 0.25 -> 0.12 s; gap between switches 0.6 -> 0.35 s; movement pause after a shrug 0.6 -> 0.35 s.
+//   If one shrug starts getting counted as two again, set REL_MS back to 200.
+// ===== v39 (based on v38/v33) =====
+//   Single shrug = reverse; [shrug while the extensor is engaged] = switch axis (no longer based on "how long the shrug is held")
+//   Movement pauses as soon as the flexor starts contracting (before the click fires) and for 0.4 s after the click, so the cursor doesn't drift while clicking
+//   Movement now pauses only 0.6 s after a shrug (was 1.2 s). Switching direction no longer nudges the cursor.
+//   Usage: to switch axis, lightly engage the extensor (fine if the cursor moves a bit), hold it, shrug once, then relax both together.
+// ===== v38 (based on v33): held-shrug axis switch is easier to detect =====
+//   The signal sags during a held shrug; before, dropping below SW_OFF for 0.15 s counted as "released", so it always came out as "reverse".
+//   Now: SW_OFF 0.18 -> 0.08, release must last 0.25 s, axis switch needs only a 0.45 s hold.
+// ===== v33: three boards (no fourth one; back and shrug signals can't be separated) =====
+//   A0 (CLICK_PIN) = click: flexor must contract and [hold ~0.1 s] to count, a twitch doesn't; each click is "used up", relax before the next one
+//   A1 = shrug: quick one = reverse (UP<->DOWN / LEFT<->RIGHT); hold 0.6 s = switch axis
+//   A2 = sustained extensor contraction = move
+//   LEDs: L on = left/right axis; RX on = moving DOWN/RIGHT
+//   To test whether the A0 pin is broken: move the click wire to A5, change CLICK_PIN below to A5, and re-upload
+// v28: (1) Click no longer requires "no movement in the last 0.4 s" (flexor effort also lifts the extensor and moves the cursor a bit, which used to block the click);
+//        a blocked press is no longer "consumed" and can still click once the block clears; movement also pauses 0.3 s on click.
+//      (2) Click threshold CLICK_JUMP 0.45 -> 0.35, shrug threshold SW_ON 0.35 -> 0.28, axis-switch hold 0.8 -> 0.7 s; shrugging now also works while moving.
+// ===== Demo 3 (v27): five controls from three boards -- short/long shrug distinguishes "reverse" vs "switch axis", any direction in at most two shrugs =====
+// v27: [quick] shrug = reverse (UP<->DOWN or LEFT<->RIGHT); shrug [held ~0.8 s] = switch axis (vertical <-> horizontal)
+//      Both actions nudge the cursor slightly toward the new direction as feedback. Max movement speed raised (MAX_STEP 10).
+// Biceps signal is too weak and keeps getting swamped by the extensor, so this version doesn't use biceps (A4 not connected).
+//   A0 = click -- palm flexor, one quick contraction (v25's "relative jump" click)
+//   A1 = change direction -- quick shrug = reverse; hold ~0.8 s = switch axis (cursor nudges toward the new direction afterward)
+//   A2 = move -- sustained back-of-hand extensor contraction: moves in the current direction, harder = faster
+// LED: on = currently left/right, off = currently up/down. Serial prints "# dir = UP/RIGHT/DOWN/LEFT".
+// D2 to GND = enable mouse control; 'c' = calibrate; 'p' = toggle printing; 'r' = relax 2 s to re-zero
+// Calibration: LED blinks 3x -> relax 3 s -> channel 1 (click) 3 quick contractions -> channel 2 (shrug) 3 quick shrugs -> channel 3 (extensor) hold steady 5 s
 #include <Mouse.h>
 
 const int NCH = 3;
@@ -40,39 +40,38 @@ const char* NAMES[NCH] = {"click", "switch", "move"};
 const bool PEAK_CAL[NCH] = {true, true, false};   // true = 按“快速 3 下”的峰值校准
 const int PIN_EN = 2, PIN_CAL = 3, LED = 13, LED_RX = 17;
 
-const float ON_N  = 0.30;              // 超过 = 用力
-const float OFF_N = 0.15;              // 低于 = 放松
-const float CLICK_JUMP = 0.50;    // 点击：比最近低点高出这么多就算一下（点不出来调小，乱点调大）
-const float CLICK_REARM = 0.4;    // 回落到（峰值-低点）的这个比例以下才能点下一次
-const float SW_ON = 0.28,    SW_OFF = 0.15;      // 切换：耸肩
-const float MOVE_ON = 0.40;            // 手背移动门槛：嫌难启动就调小，乱跑就调大
-const unsigned long LONG_MS = 450;     // 耸肩按住超过这么久 = 换轴；比这短 = 反向
-const unsigned long REL_MS = 120;      // 低于 SW_OFF 这么久算松开
-const int NUDGE = 0;                   // 换方向后往新方向推几像素作提示（不想要就改 0）
-const unsigned long HOLD_MS = 300;     // 放松保持这么久才算这一下结束（点击、切换都用）
+const float ON_N  = 0.30;              // above = contracting
+const float OFF_N = 0.15;              // below = relaxed
+const float CLICK_JUMP = 0.50;    // click: rising this far above the recent low = one click (lower if clicks don't register, raise if it clicks randomly)
+const float CLICK_REARM = 0.4;    // must fall below this fraction of (peak - low) before the next click is allowed
+const float SW_ON = 0.28,    SW_OFF = 0.15;      // switch: shrug
+const float MOVE_ON = 0.40;            // extensor move threshold: lower if hard to start, raise if the cursor wanders
+const unsigned long LONG_MS = 450;     // shrug held longer than this = switch axis; shorter = reverse
+const unsigned long REL_MS = 120;      // below SW_OFF for this long = released
+const int NUDGE = 0;                   // pixels to nudge toward the new direction after a switch, as feedback (0 = off)
+const unsigned long HOLD_MS = 300;     // must stay relaxed this long for a press to count as finished (used by click and switch)
 const unsigned long CLICK_CONFIRM = 60;
 const unsigned long MIN_GAP = 400;
-const unsigned long CLICK_HOLD = 100;  // 跳高要保持这么久才算点击（还乱点就调到 150）     // 两次点击最短间隔
+const unsigned long CLICK_HOLD = 100;  // rise must be held this long to count as a click (raise to 150 if it still clicks randomly)     // minimum gap between two clicks
 const unsigned long SWITCH_CONFIRM = 60;
-const unsigned long SWITCH_GAP = 350;  // 两次切换最短间隔
-const unsigned long CROSS_LOCK = 400;  // 一个通道动作后，这么久内不认其他通道的点击 / 切换
-const int MIN_STEP = 1, MAX_STEP = 10;  // 精细移动（太慢就把 MAX_STEP 调大）
+const unsigned long SWITCH_GAP = 350;  // minimum gap between two switches
+const unsigned long CROSS_LOCK = 400;  // after one channel acts, ignore clicks / switches from the other channels for this long
+const int MIN_STEP = 1, MAX_STEP = 10;  // fine movement (raise MAX_STEP if too slow)
 const float MIN_RANGE = 0.06;
 const unsigned long MOVE_LOCK_AFTER_SW = 350;
-const float W_COMBO = 0.30;            // 手背超过这个就算“手背在用力”（换维度组合用）
-const unsigned long COMBO_PRE = 250;   // 耸肩开始前这么久内手背用过力，也算组合
-const unsigned long MOVE_LOCK_AFTER_CLICK = 400; // A1 放松后多久才允许移动（耸肩后手臂信号的尾巴大约 1 秒）
-
+const float W_COMBO = 0.30;            // extensor above this counts as "extensor engaged" (for the axis-switch combo)
+const unsigned long COMBO_PRE = 250;   // extensor engaged within this long before the shrug starts also counts as the combo
+const unsigned long MOVE_LOCK_AFTER_CLICK = 400; // how long after A1 relaxes before movement is allowed (arm signal tail after a shrug is about 1 s)
 float e[NCH], base[NCH], mvc[NCH];
 bool valid[NCH];
-float holdAvg[NCH][NCH];   // 校准第 c 路时，各路的平均电压
-float xt[NCH][NCH];        // xt[c][j]：第 c 路用力时，第 j 路被带起来多少（归一化）
+float holdAvg[NCH][NCH];   // average voltage of each channel while calibrating channel c
+float xt[NCH][NCH];        // xt[c][j]: how much channel j gets dragged up when channel c contracts (normalized)
 bool calibrated = false, streaming = true;
-int dir = 0;                           // 0 上，1 右，2 下，3 左
+int dir = 0;                           // 0 up, 1 right, 2 down, 3 left
 const int DX[4] = {0, 1, 0, -1}, DY[4] = {-1, 0, 1, 0};
 const char* DIRN[4] = {"UP", "RIGHT", "DOWN", "LEFT"};
 
-// 点击 / 切换共用的“短促一下”检测
+// "Quick burst" detection shared by click / switch
 struct Burst { bool on; bool done; unsigned long start, offAt, last; };
 Burst bClick = {false, false, 0, 0, 0}, bSwitch = {false, false, 0, 0, 0};
 bool swOn = false, swDone = false; unsigned long swStart = 0, swHigh = 0;
@@ -152,8 +151,8 @@ void trackBase(int i, bool resting) {
   mvc[i] = base[i] + range;
 }
 
-// “短促一下”：超过 ON_N 并保持 confirmMs 就触发一次；之后要放松 HOLD_MS 才能再触发
-// allowed = 现在允许触发（没在移动、没被其他通道锁住）；返回 true = 这次触发了
+// "Quick burst": fires once after staying above ON_N for confirmMs; must then relax for HOLD_MS before it can fire again
+// allowed = firing is permitted right now (not moving, not locked by another channel); returns true = fired this time
 bool burst(Burst &b, float v, bool allowed, unsigned long now, unsigned long confirmMs, unsigned long gapMs, float onT, float offT) {
   bool fired = false;
   if (!b.on && v > onT && allowed) { b.on = true; b.start = now; b.offAt = now; b.done = false; }
@@ -193,14 +192,14 @@ void loop() {
   unsigned long now = millis();
   bool en = digitalRead(PIN_EN) == LOW;
 
-  // ---- A1 在用力（或刚用完力）时，暂停移动 ----
+    // ---- Pause movement while A1 is active (or just finished) ----
   if (n[1] > SW_OFF) swActiveAt = now;
   if (n[2] > W_COMBO) lastWristHigh = now;
-  if (cs - clkLow > 0.2 && n[0] > n[2]) palmActiveAt = now;      // 手心开始用力（比手背大）
+  if (cs - clkLow > 0.2 && n[0] > n[2]) palmActiveAt = now;      // flexor starting to contract (stronger than extensor)
   bool moveBlocked = (valid[1] && (now - swActiveAt < MOVE_LOCK_AFTER_SW)) || (now - lastClickAct < MOVE_LOCK_AFTER_CLICK)
                      || (now - palmActiveAt < 400);
 
-  // ---- 移动：手背持续用力 = 往当前方向走 ----
+    // ---- Move: sustained extensor contraction = move in the current direction ----
   float m1 = n[2];
   float v = 0;
   if (m1 > MOVE_ON) v = min(1.0f, (m1 - MOVE_ON) / (1.0f - MOVE_ON) + 0.01f);
@@ -215,15 +214,15 @@ void loop() {
 
   bool quiet = !moving && now - lastMove > CROSS_LOCK;
 
-  // ---- 换方向：A1 耸肩。短促一下 = 反向；按住 LONG_MS = 换轴 ----
+    // ---- Change direction: A1 shrug. Quick = reverse; hold LONG_MS = switch axis ----
   int switched = 0;
   bool swAllowed = now - lastClickAct > CROSS_LOCK && now - lastSwitchAct > SWITCH_GAP;
   if (!swOn && n[1] > SW_ON && swAllowed) { swOn = true; swDone = false; swStart = now; swHigh = now; }
   if (swOn) {
     if (n[1] > SW_OFF) swHigh = now;
-    if (now - swHigh > REL_MS) {                          // 松开了：看这期间手背有没有用力
+      if (now - swHigh > REL_MS) {                          // released: check whether the extensor was engaged during the shrug
       if (swHigh - swStart > SWITCH_CONFIRM) {
-        dir = (dir + 1) % 4; switched = 2;                  // v42：耸肩一下 = 顺着转一格
+        dir = (dir + 1) % 4; switched = 2;                  // v42：one shrug = rotate one step clockwise
       }
       swOn = false;
     }
@@ -234,9 +233,9 @@ void loop() {
     }
   }
 
-  // ---- 点击：A0 比最近低点跳高 CLICK_JUMP，并保持 CLICK_HOLD 毫秒 ----
+    // ---- Click: A0 jumps CLICK_JUMP above the recent low and holds for CLICK_HOLD ms ----
   int clicked = 0;
-  cs = 0.7 * cs + 0.3 * n[0];             // 再平滑一次，压掉抖动
+  cs = 0.7 * cs + 0.3 * n[0];             // extra smoothing pass to suppress jitter
   float c0 = cs;
   bool clkAllowed = now - lastSwitchAct > CROSS_LOCK && !swOn;
   if (clkArmed) {
@@ -247,7 +246,7 @@ void loop() {
           if (en) Mouse.click(MOUSE_LEFT);
           lastClickAct = now; clicked = 1;
         }
-        clkArmed = false; clkPeak = c0; clkAbove = 0;   // 不管点没点，这一下都用掉
+            clkArmed = false; clkPeak = c0; clkAbove = 0;   // consume this press whether or not it clicked
       }
     } else {
       clkAbove = 0;
