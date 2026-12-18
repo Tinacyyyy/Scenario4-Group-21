@@ -37,7 +37,7 @@ const int NCH = 3;
 #define CLICK_PIN A0
 const int PINS[NCH] = {CLICK_PIN, A1, A2};
 const char* NAMES[NCH] = {"click", "switch", "move"};
-const bool PEAK_CAL[NCH] = {true, true, false};   // true = 按“快速 3 下”的峰值校准
+const bool PEAK_CAL[NCH] = {true, true, false};   // true = press three times
 const int PIN_EN = 2, PIN_CAL = 3, LED = 13, LED_RX = 17;
 
 const float ON_N  = 0.30;              // above = contracting
